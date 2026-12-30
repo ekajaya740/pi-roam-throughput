@@ -1,0 +1,59 @@
+/* The throughput meter's chip at the top-left of the chat. Elanor's tokens only. */
+
+.chip {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--semantic-dimension-space-gap-x-small);
+	padding-block: 3px;
+	padding-inline: var(--semantic-dimension-space-padding-small);
+	border: var(--semantic-dimension-border-width-default) solid var(--semantic-color-border-secondary);
+	border-radius: var(--semantic-dimension-radius-full);
+	background: color-mix(in srgb, var(--semantic-color-background-canvas) 86%, transparent);
+	color: var(--semantic-color-text-secondary);
+	font: var(--semantic-typography-ui-tertiary);
+	letter-spacing: var(--semantic-typography-ui-tertiary-letter-spacing);
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+	pointer-events: auto;
+	user-select: none;
+	backdrop-filter: blur(8px);
+}
+
+.dot {
+	flex: none;
+	inline-size: 6px;
+	block-size: 6px;
+	border-radius: var(--semantic-dimension-radius-full);
+	background: var(--semantic-color-background-fill-primary);
+	opacity: 0.3;
+}
+
+.chip[data-streaming] .dot {
+	opacity: 1;
+	animation: pulse 1s ease-in-out infinite;
+}
+
+@keyframes pulse {
+	50% {
+		transform: scale(0.65);
+		opacity: 0.4;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.chip[data-streaming] .dot {
+		animation: none;
+	}
+}
+
+.label {
+	color: var(--semantic-color-text-secondary);
+	text-transform: uppercase;
+	letter-spacing: 0.04em;
+	font-size: 0.86em;
+}
+
+.value {
+	color: var(--semantic-color-text-primary);
+	font-weight: 500;
+}
