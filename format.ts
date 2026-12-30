@@ -1,4 +1,4 @@
-// Throughput formatting and the live/last tokens-per-second measures.
+// Throughput formatting and the live tokens-per-second measure.
 
 import type { AssistantMessage } from "@earendil-works/pi-roam/v1/web";
 
@@ -10,6 +10,41 @@ export function formatTps(tps: number): string {
 	if (!Number.isFinite(tps) || tps <= 0) return "–";
 	if (tps >= 100) return String(Math.round(tps));
 	return tps.toFixed(1);
+}
+
+/** A compact token count ("24.1K"). */
+export function formatTokens(tokens: number): string {
+	if (!Number.isFinite(tokens) || tokens <= 0) return "0";
+	if (tokens >= 1_000_000) return `${(tokens / 1_000_000).toFixed(1)}M`;
+	if (tokens >= 1000) return `${(tokens / 1000).toFixed(1)}K`;
+	return String(Math.round(tokens));
+}
+
+/** A compact duration ("8.7s", "3m 02s", "1h 04m"). */
+export function formatDuration(ms: number): string {
+	if (!Number.isFinite(ms) || ms <= 0) return "0 ms";
+	if (ms < 1000) return `${Math.round(ms)} ms`;
+	const seconds = ms / 1000;
+	if (seconds < 60) return `${seconds.toFixed(1)} s`;
+	const totalSeconds = Math.round(seconds);
+	const minutes = Math.floor(totalSeconds / 60);
+	const rest = totalSeconds % 60;
+	if (minutes < 60) return `${minutes}m ${String(rest).padStart(2, "0")}s`;
+	const hours = Math.floor(minutes / 60);
+	return `${hours}h ${String(minutes % 60).padStart(2, "0")}m`;
+}
+
+/** The local clock time of a response ("14:52"). */
+export function formatClock(timestamp: number): string {
+	if (!Number.isFinite(timestamp) || timestamp <= 0) return "–";
+	return new Intl.DateTimeFormat(undefined, { hour: "2-digit", minute: "2-digit" }).format(timestamp);
+}
+
+/** A cost for the response detail. */
+export function formatCost(amount: number): string {
+	if (!Number.isFinite(amount) || amount <= 0) return "$0.00";
+	if (amount < 0.01) return `$${amount.toFixed(4)}`;
+	return `$${amount.toFixed(2)}`;
 }
 
 /** Output tokens a partial or committed assistant message produced. */
@@ -38,22 +73,4 @@ export function liveTps(message: AssistantMessage, now: number): number | undefi
 	if (tokens <= 0) return undefined;
 	const elapsed = Math.max(now - message.timestamp, 1);
 	return tokens / (elapsed / 1000);
-}
-
-/** Throughput of the newest committed assistant message that reports its duration. */
-export function lastTps(entries: readonly { readonly model?: readonly unknown[] }[]): number | undefined {
-	for (let index = entries.length - 1; index >= 0; index--) {
-		const messages = entries[index]?.model;
-		if (messages === undefined) continue;
-		for (let at = messages.length - 1; at >= 0; at--) {
-			const message = messages[at] as AssistantMessage | undefined;
-			if (message?.role !== "assistant") continue;
-			const duration = message.durationMs;
-			if (duration === undefined || duration <= 0) continue;
-			const tokens = outputTokens(message);
-			if (tokens <= 0) continue;
-			return tokens / (duration / 1000);
-		}
-	}
-	return undefined;
 }

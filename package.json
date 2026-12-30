@@ -1,6 +1,6 @@
 {
 	"name": "pi-roam-throughput",
-	"version": "0.1.0",
+	"version": "0.2.0",
 	"description": "Shows live model throughput in tokens per second in a small meter at the top left of the chat.",
 	"keywords": [
 		"pi-roam-plugin"
